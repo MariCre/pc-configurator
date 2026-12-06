@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC構成プランナー ver.beta | 予算・CPU・GPUから最適構成＆相場を照会</title>
+    <style>
+        :root {
+            --bg-main: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-muted: #f1f5f9;
+            --bg-hover: #f1f5f9;
+            --border-color: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --accent: #1e3a8a;
+            --accent-hover: #172554;
+            --accent-soft: #eff6ff;
+            --accent-border: #bfdbfe;
+            --slate-accent: #334155;
+            --green: #047857;
+            --green-soft: #ecfdf5;
+            --amber: #b45309;
+            --amber-soft: #fffbeb;
+            --red: #b91c1c;
+            --red-soft: #fef2f2;
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-subtle);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .svg-icon {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            flex-shrink: 0;
+        }
+
+        .svg-icon-sm {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            flex-shrink: 0;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--bg-main);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .header-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--radius-sm);
+            background-color: var(--accent);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .version-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 7px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background-color: var(--bg-muted);
+            border: 1px solid var(--border-strong);
+            border-radius: 4px;
+            letter-spacing: 0.02em;
+        }
+
+        .api-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-subtle);
+            color: var(--text-muted);
+        }
+
+        .api-status-pill.connected {
+            background-color: var(--green-soft);
+            border-color: #a7f3d0;
+            color: var(--green);
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            width: 100%;
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 13px;
+            font-size: 12.5px;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--bg-hover);
+            border-color: #94a3b8;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        .btn-secondary-accent {
+            background-color: var(--bg-subtle);
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary-accent:hover:not(:disabled) {
+            background-color: var(--accent-soft);
+            border-color: var(--accent-border);
+            color: var(--accent);
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        /* Main Layout */
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Notice Banner (Plain, solid border, non-AI style) */
+        .disclaimer-bar {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--slate-accent);
+            border-radius: var(--radius-md);
+            padding: 11px 15px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .disclaimer-bar strong {
+            color: var(--text-primary);
+        }
+
+        /* Card Component */
+        .card {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .card-meta {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* Mode Tabs */
+        .control-card {
+            margin-bottom: 18px;
+        }
+
+        .mode-tabs {
+            display: inline-flex;
+            background-color: var(--bg-muted);
+            padding: 3px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 3px;
+        }
+
+        .mode-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .mode-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .mode-tab.active {
+            background-color: var(--bg-main);
+            color: var(--accent);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Budget Controls */
+        .budget-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .budget-value-box {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+
+        .budget-num {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .budget-unit {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .budget-yen {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: 6px;
+        }
+
+        .preset-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .pill-btn {
+            padding: 5px 11px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-subtle);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .pill-btn:hover {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+            background-color: var(--bg-muted);
+        }
+
+        .pill-btn.active {
+            background-color: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: var(--border-strong);
+            border-radius: 4px;
+            outline: none;
+            margin: 10px 0 6px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 1px var(--accent);
+            cursor: pointer;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        /* Purpose Selector */
+        .purpose-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .purpose-item {
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-main);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .purpose-item:hover {
+            border-color: var(--border-strong);
+            background-color: var(--bg-subtle);
+        }
+
+        .purpose-item.active {
+            border-color: var(--accent);
+            background-color: var(--accent-soft);
+        }
+
+        .purpose-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .purpose-item.active .purpose-name {
+            color: var(--accent);
+        }
+
+        .purpose-desc {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* CPU / GPU Select Panels */
+        .single-select-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        select.clean-select,
+        input.clean-input,
+        textarea.clean-textarea {
+            width: 100%;
+            padding: 8px 11px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            outline: none;
+            font-family: inherit;
+        }
+
+        select.clean-select {
+            cursor: pointer;
+        }
+
+        select.clean-select:focus,
+        input.clean-input:focus,
+        textarea.clean-textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.12);
+        }
+
+        textarea.clean-textarea {
+            resize: vertical;
+            min-height: 64px;
+        }
+
+        .gpu-plan-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .plan-option {
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-subtle);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s;
+        }
+
+        .plan-option:hover {
+            border-color: var(--border-strong);
+        }
+
+        .plan-option.active {
+            background-color: var(--accent-soft);
+            border-color: var(--accent);
+        }
+
+        .plan-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .plan-gpu-name {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* 3-Tier Price Market Comparison */
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .price-card {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+        }
+
+        .price-card.highlight {
+            border-color: var(--accent-border);
+            background-color: var(--bg-main);
+            border-top: 3px solid var(--accent);
+        }
+
+        .price-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .price-badge {
+            font-size: 10.5px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background-color: var(--bg-muted);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .price-amount {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .price-card.highlight .price-amount {
+            color: var(--accent);
+        }
+
+        .price-note {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .section-caption {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        /* Workspace 2-Column Grid */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1.32fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .col-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* Summary Banner */
+        .summary-note {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent);
+            border-radius: var(--radius-sm);
+            padding: 11px 14px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+        }
+
+        .summary-note strong {
+            color: var(--text-primary);
+        }
+
+        /* Parts Table List */
+        .parts-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .part-row {
+            display: grid;
+            grid-template-columns: 142px 1fr 86px;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .part-row:last-child {
+            border-bottom: none;
+        }
+
+        .part-cat {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .part-tag-mini {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background-color: var(--bg-muted);
+            border: 1px solid var(--border-color);
+            padding: 1px 6px;
+            border-radius: 3px;
+            margin-top: 2px;
+        }
+
+        .part-price {
+            text-align: right;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .parts-footer {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .budget-status {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Gemini External API Inquiry Panel (Plain Document / Table Style) */
+        .api-inquiry-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .api-controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .api-result-panel {
+            margin-top: 6px;
+            padding: 14px;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .api-result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 11.5px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        .api-response-body {
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: var(--text-primary);
+            line-height: 1.65;
+            font-size: 12.5px;
+        }
+
+        .api-disclaimer-note {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-strong);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .sources-box {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+            font-size: 11.5px;
+        }
+
+        .sources-list {
+            list-style: none;
+            margin-top: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .sources-list a {
+            color: var(--accent);
+            text-decoration: underline;
+            word-break: break-all;
+        }
+
+        /* Checklist Advice */
+        .advice-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .advice-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .advice-num {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 1px;
+        }
+
+        .advice-item strong {
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* Search Keywords Chips */
+        .keyword-group {
+            margin-bottom: 12px;
+        }
+
+        .keyword-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .keyword-group-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .keyword-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .kw-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-primary);
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .kw-chip:hover {
+            border-color: var(--accent);
+            background-color: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .kw-copy-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            padding: 1px 5px;
+            border-radius: 3px;
+        }
+
+        /* Diagnostics & FPS */
+        .status-pill {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid transparent;
+        }
+
+        .status-good {
+            background-color: var(--green-soft);
+            border-color: #a7f3d0;
+            color: var(--green);
+        }
+
+        .status-warn {
+            background-color: var(--amber-soft);
+            border-color: #fde68a;
+            color: var(--amber);
+        }
+
+        .status-bad {
+            background-color: var(--red-soft);
+            border-color: #fecaca;
+            color: var(--red);
+        }
+
+        .balance-bar-wrap {
+            margin: 10px 0 12px;
+        }
+
+        .balance-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .balance-track {
+            height: 8px;
+            background-color: var(--bg-muted);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .balance-cpu {
+            background-color: var(--accent);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .balance-gpu {
+            background-color: var(--slate-accent);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .diag-text {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            background-color: var(--bg-subtle);
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .psu-line {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .metric-footnote {
+            margin-top: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* FPS List */
+        .fps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .fps-row-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            margin-bottom: 4px;
+        }
+
+        .fps-game {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .fps-val {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .fps-track {
+            height: 6px;
+            background-color: var(--bg-muted);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .fps-fill {
+            height: 100%;
+            background-color: var(--accent);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .res-summary {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Modal Backdrop & Dialog */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 60;
+        }
+
+        .modal-dialog {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-help {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--text-primary);
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-size: 12.5px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 70;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 920px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+            .price-grid {
+                grid-template-columns: 1fr;
+            }
+            .single-select-grid {
+                grid-template-columns: 1fr;
+            }
+            .purpose-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .part-row {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+            .part-price {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast" role="status" aria-live="polite">コピーしました</div>
+
+    <!-- Gemini API Settings Modal -->
+    <div id="api-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 class="modal-title" id="api-modal-title">
+                    <svg class="svg-icon" viewBox="0 0 24 24">
+                        <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48l2.12 2.12M18.36 5.64l-2.12 2.12M7.76 16.24l-2.12 2.12"/>
+                    </svg>
+                    外部API連携設定（Gemini API）
+                </h2>
+                <button class="btn btn-sm" onclick="closeApiModal()" aria-label="閉じる">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="form-group">
+                <label class="field-label" for="gemini-api-key-input">Gemini API キー</label>
+                <input type="password" id="gemini-api-key-input" class="clean-input" placeholder="AIzaSy..." autocomplete="off">
+                <p class="form-help">
+                    入力されたAPIキーはお使いのブラウザ（localStorage）にのみ保存され、本アプリのサーバー等へ送信されることはありません。
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label class="field-label" for="gemini-model-select">使用モデル</label>
+                <select id="gemini-model-select" class="clean-select">
+                    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（標準・高速）</option>
+                    <option value="gemini-4-hydrogen">gemini-4-hydrogen（高精度・詳細分析向け）</option>
+                </select>
+                <p class="form-help">
+                    ご利用のAPIキーおよびGoogle側の提供状況によって利用可能なモデルや枠が異なります。
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="gemini-grounding-check" checked>
+                    <span>Google検索グラウンディングを有効にする（最新相場・実売情報の照会補助）</span>
+                </label>
+                <p class="form-help">
+                    有効にすると検索結果を踏まえて回答を試みますが、最新の価格や在庫を常に正確に取得できることを保証するものではありません。
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-sm" onclick="clearGeminiSettings()">保存済み設定を削除</button>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-sm" onclick="closeApiModal()">キャンセル</button>
+                    <button class="btn btn-primary btn-sm" onclick="saveGeminiSettings()">保存する</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compact Header -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg class="svg-icon" viewBox="0 0 24 24">
+                        <rect x="4" y="4" width="16" height="16" rx="2"/>
+                        <rect x="9" y="9" width="6" height="6"/>
+                        <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+                    </svg>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <span class="brand-title">PC構成プランナー</span>
+                    <span class="version-badge">ver.beta</span>
+                    <span class="api-status-pill" id="header-api-status">
+                        <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 8v4m0 4h.01"/>
+                        </svg>
+                        <span>API未設定</span>
+                    </span>
+                </div>
+                <p class="brand-sub">
+                    予算・CPU・GPUの条件から構成案と相場目安を整理する試作ツールです。掲載数値は概算であり、正確性を保証するものではありません。
+                </p>
+            </div>
+            <div class="header-actions">
+                <button class="btn" onclick="openApiModal()">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+                    </svg>
+                    <span>外部API連携（Gemini）</span>
+                </button>
+                <button class="btn" onclick="resetCurrentMode()">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                    <span>初期値に戻す</span>
+                </button>
+                <button class="btn btn-primary" onclick="copyFullBuild()">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                        <rect x="9" y="9" width="13" height="13" rx="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span>構成をコピー</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Accuracy & Beta Notice -->
+        <div class="disclaimer-bar" role="note">
+            <svg class="svg-icon" style="margin-top: 2px; color: var(--slate-accent);" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 16v-4m0-4h.01"/>
+            </svg>
+            <div>
+                <strong>ご利用上の注意（ver.beta）：</strong>
+                本ツールで表示されるパーツ価格・BTO推定価格・中古相場・消費電力・フレームレート（FPS）・互換性判定およびGemini APIの回答は、いずれも<strong>概算・参考情報であり、100%の正確性や動作保証を行うものではありません</strong>。実際の販売価格や在庫、ケース寸法・電源コネクタなどの物理的な適合性につきましては、ご購入前に各販売店やメーカー公式仕様表にて必ずご確認ください。
+            </div>
+        </div>
+
+        <!-- Condition Control Card -->
+        <section class="card control-card">
+            <div class="mode-tabs" role="tablist">
+                <button class="mode-tab active" id="tab-budget" onclick="switchMode('budget')">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                    <span>予算から構成案を作成</span>
+                </button>
+                <button class="mode-tab" id="tab-cpu" onclick="switchMode('cpu')">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                        <rect x="4" y="4" width="16" height="16" rx="2"/>
+                        <rect x="9" y="9" width="6" height="6"/>
+                    </svg>
+                    <span>CPUを指定 → 適合GPU案を表示</span>
+                </button>
+                <button class="mode-tab" id="tab-gpu" onclick="switchMode('gpu')">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                        <rect x="2" y="6" width="20" height="12" rx="2"/>
+                        <path d="M6 10h4m-2-2v4m7-2h3m-3 3h3"/>
+                    </svg>
+                    <span>GPUを指定 → 適合CPU案を表示</span>
+                </button>
+            </div>
+
+            <!-- Mode 1: Budget -->
+            <div id="panel-budget">
+                <div class="budget-row">
+                    <div class="budget-value-box">
+                        <span class="budget-num" id="budget-display">15</span>
+                        <span class="budget-unit">万円</span>
+                        <span class="budget-yen" id="budget-exact">（150,000円目安）</span>
+                    </div>
+                    <div class="preset-pills" id="budget-presets">
+                        <button class="pill-btn" onclick="setBudget(11)">11万円</button>
+                        <button class="pill-btn active" onclick="setBudget(15)">15万円</button>
+                        <button class="pill-btn" onclick="setBudget(18)">18万円</button>
+                        <button class="pill-btn" onclick="setBudget(23)">23万円</button>
+                        <button class="pill-btn" onclick="setBudget(30)">30万円</button>
+                    </div>
+                </div>
+
+                <input type="range" id="budget-slider" min="8" max="50" step="1" value="15" oninput="setBudget(this.value)">
+                <div class="range-labels">
+                    <span>8万円（入門目安）</span>
+                    <span>15万円（標準目安）</span>
+                    <span>25万円（WQHD目安）</span>
+                    <span>35万円（高負荷目安）</span>
+                    <span>50万円（上位目安）</span>
+                </div>
+
+                <div class="purpose-grid" id="purpose-grid">
+                    <button class="purpose-item active" data-purpose="balance" onclick="setPurpose('balance')">
+                        <div class="purpose-name">バランス重視</div>
+                        <div class="purpose-desc">ゲームと日常作業の配分を整えた標準構成案です</div>
+                    </button>
+                    <button class="purpose-item" data-purpose="gaming" onclick="setPurpose('gaming')">
+                        <div class="purpose-name">ゲーム・FPS重視</div>
+                        <div class="purpose-desc">GPUおよびゲーム向けCPUの比率を高めた構成案です</div>
+                    </button>
+                    <button class="purpose-item" data-purpose="creative" onclick="setPurpose('creative')">
+                        <div class="purpose-name">動画編集・作業・AI重視</div>
+                        <div class="purpose-desc">メモリ容量やマルチコア性能・VRAMを優先した構成案です</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mode 2: CPU Only -> Recommended GPU -->
+            <div id="panel-cpu" class="hidden">
+                <div class="single-select-grid">
+                    <div>
+                        <label class="field-label" for="cpu-only-select">基準とするCPUを選択してください</label>
+                        <select id="cpu-only-select" class="clean-select" onchange="generateFromCpuOnly()"></select>
+                        <div class="preset-pills" style="margin-top: 8px;">
+                            <button class="pill-btn" onclick="quickPickCpu('ryzen7_5700x')">Ryzen 7 5700X</button>
+                            <button class="pill-btn" onclick="quickPickCpu('i5_14400f')">Core i5-14400F</button>
+                            <button class="pill-btn" onclick="quickPickCpu('ryzen5_7500f')">Ryzen 5 7500F</button>
+                            <button class="pill-btn" onclick="quickPickCpu('ryzen7_7800x3d')">Ryzen 7 7800X3D</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="field-label">適合GPUプランの切り替え（2パターン）</label>
+                        <div class="gpu-plan-switcher">
+                            <button class="plan-option active" id="cpu-plan-cost" onclick="selectCpuSubPlan('cost')">
+                                <span class="plan-tag">プラン1：コスト抑制・標準</span>
+                                <span class="plan-gpu-name" id="cpu-plan-cost-name">RTX 5050</span>
+                            </button>
+                            <button class="plan-option" id="cpu-plan-perf" onclick="selectCpuSubPlan('perf')">
+                                <span class="plan-tag">プラン2：描画性能・上位</span>
+                                <span class="plan-gpu-name" id="cpu-plan-perf-name">RTX 5060</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mode 3: GPU Only -> Recommended CPU -->
+            <div id="panel-gpu" class="hidden">
+                <div class="single-select-grid">
+                    <div>
+                        <label class="field-label" for="gpu-only-select">基準とするグラフィックボード（GPU）を選択してください</label>
+                        <select id="gpu-only-select" class="clean-select" onchange="generateFromGpuOnly()"></select>
+                    </div>
+                    <div>
+                        <label class="field-label">主なGPU候補のクイック選択</label>
+                        <div class="preset-pills" style="margin-top: 4px;">
+                            <button class="pill-btn" onclick="quickPickGpu('rtx5050')">RTX 5050</button>
+                            <button class="pill-btn" onclick="quickPickGpu('rtx5060')">RTX 5060</button>
+                            <button class="pill-btn" onclick="quickPickGpu('rtx3060_12g')">RTX 3060 12GB</button>
+                            <button class="pill-btn" onclick="quickPickGpu('rx9060xt')">RX 9060 XT</button>
+                            <button class="pill-btn" onclick="quickPickGpu('rtx5070')">RTX 5070</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3-Tier Price Market Comparison -->
+        <section class="price-grid" aria-label="価格相場目安の比較">
+            <div class="price-card highlight">
+                <div class="price-label">
+                    <span>1. 自作構成（新品パーツ合算目安）</span>
+                    <span class="price-badge">概算合計</span>
+                </div>
+                <div class="price-amount" id="price-diy">¥148,500</div>
+                <div class="price-note">各パーツの基準単価を合算した概算です（OS・送料別）</div>
+            </div>
+
+            <div class="price-card">
+                <div class="price-label">
+                    <span>2. 既製品・BTO完成品推定</span>
+                    <span class="price-badge">参考レンジ</span>
+                </div>
+                <div class="price-amount" id="price-bto">¥160,000〜172,000</div>
+                <div class="price-note">OSや組立・保証等を考慮した推定幅です（セール等で変動）</div>
+            </div>
+
+            <div class="price-card">
+                <div class="price-label">
+                    <span>3. 中古パーツ・中古PC相場目安</span>
+                    <span class="price-badge">参考レンジ</span>
+                </div>
+                <div class="price-amount" id="price-used">約 ¥95,000〜110,000</div>
+                <div class="price-note">中古流通品を活用した場合の参考目安です（状態により上下）</div>
+            </div>
+        </section>
+        <p class="section-caption">
+            ※ 上記の金額はいずれもアプリ内の基準値に基づく概算であり、実際の店頭価格・ネット通販価格・中古相場を保証するものではありません。
+        </p>
+
+        <!-- 2-Column Main Workspace -->
+        <div class="workspace-grid">
+
+            <!-- Left Column: Parts List + Gemini Inquiry + DIY Advice + Search Keywords -->
+            <div class="col-stack">
+
+                <!-- Parts Configuration Card -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <svg class="svg-icon" viewBox="0 0 24 24">
+                                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                                <rect x="9" y="3" width="6" height="4" rx="1"/>
+                                <path d="M9 12h6M9 16h6"/>
+                            </svg>
+                            <span>パーツ構成一覧（個別変更可）</span>
+                        </h2>
+                        <span class="card-meta" id="build-tier-label">15万円・バランス重視構成案</span>
+                    </div>
+
+                    <div class="summary-note" id="build-summary-note">
+                        <strong>構成の概要：</strong> 予算や選択条件に応じた参考構成案を表示しています。
+                    </div>
+
+                    <div class="parts-list" id="parts-list-container"></div>
+
+                    <div class="parts-footer">
+                        <div class="budget-status" id="budget-diff-text" style="color: var(--green);">
+                            予算15万円以内（差額目安 ¥1,500）
+                        </div>
+                        <div style="font-size: 13.5px; font-weight: 700;">
+                            パーツ合算目安：<span id="footer-total-price" style="color: var(--accent); font-size: 17px; font-variant-numeric: tabular-nums;">¥148,500</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Gemini External API Inquiry Card (Practical Tool Style) -->
+                <section class="card" id="gemini-inquiry-card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <svg class="svg-icon" viewBox="0 0 24 24">
+                                <path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.66 0 3-4.03 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4.03-3-9s1.34-9 3-9"/>
+                            </svg>
+                            <span>最新情報・構成照会（Gemini API）</span>
+                        </h2>
+                        <span class="card-meta" id="gemini-model-caption">未設定</span>
+                    </div>
+
+                    <div class="api-inquiry-box">
+                        <p style="font-size: 12px; color: var(--text-secondary);">
+                            現在選択中のパーツ構成を送信し、最新の実売価格感、互換性上の留意点、用途別の改善案などをGemini API経由で照会できます。回答は参考情報であり、正確性を保証するものではありません。
+                        </p>
+
+                        <div>
+                            <label class="field-label" for="gemini-prompt-input">照会内容・追加条件（任意）</label>
+                            <textarea id="gemini-prompt-input" class="clean-textarea" placeholder="例：現在の構成について、フルHD〜WQHDでの用途適合性、電源容量やケース選びの注意点、コストを抑える代替案があれば教えてください。"></textarea>
+                        </div>
+
+                        <div class="api-controls-bar">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="gemini-inline-grounding" checked onchange="syncGroundingToggle('inline')">
+                                <span>Google検索グラウンディングを使用</span>
+                            </label>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button class="btn btn-sm" onclick="openApiModal()">APIキー設定</button>
+                                <button class="btn btn-primary btn-sm" id="gemini-run-btn" onclick="runGeminiInquiry()">
+                                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                    </svg>
+                                    <span>構成を照会する</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="gemini-result-panel" class="api-result-panel hidden">
+                            <div class="api-result-header">
+                                <span id="gemini-result-meta">照会結果</span>
+                                <button class="btn btn-sm" onclick="copyGeminiResult()">回答をコピー</button>
+                            </div>
+                            <div id="gemini-response-text" class="api-response-body"></div>
+                            <div id="gemini-sources-container" class="sources-box hidden">
+                                <strong style="color: var(--text-secondary);">参照された検索ソース（参考）：</strong>
+                                <ul id="gemini-sources-list" class="sources-list"></ul>
+                            </div>
+                            <div class="api-disclaimer-note">
+                                ※ 上記はGemini APIによる生成結果（参考情報）です。価格や仕様、在庫状況、適合性は変動するため、最終的なご判断は各メーカー・販売店の公式情報をご確認ください。
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DIY Practical Advice Card -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <svg class="svg-icon" viewBox="0 0 24 24">
+                                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                            </svg>
+                            <span>自作時の確認事項・アドバイス</span>
+                        </h2>
+                        <span class="card-meta">選択構成に応じた一般留意点</span>
+                    </div>
+                    <ul class="advice-list" id="diy-advice-list"></ul>
+                    <p class="metric-footnote">
+                        ※ 実際の組み立て時はマザーボード・PCケース・電源ユニット各製品のマニュアルおよび寸法図をご確認ください。
+                    </p>
+                </section>
+
+                <!-- Search Keywords Card -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <svg class="svg-icon" viewBox="0 0 24 24">
+                                <circle cx="11" cy="11" r="8"/>
+                                <path d="m21 21-4.35-4.35"/>
+                            </svg>
+                            <span>ショップ・フリマ検索用ワード</span>
+                        </h2>
+                        <span class="card-meta">クリックで文字列をコピー</span>
+                    </div>
+                    <div id="search-keywords-container"></div>
+                </section>
+
+            </div>
+
+            <!-- Right Column: Bottleneck Diagnosis + Gaming FPS -->
+            <div class="col-stack">
+
+                <!-- Bottleneck & Power Diagnosis -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <svg class="svg-icon" viewBox="0 0 24 24">
+                                <path d="M3 3v18h18"/>
+                                <path d="m19 9-5 5-4-4-3 3"/>
+                            </svg>
+                            <span>性能バランス・電源目安</span>
+                        </h2>
+                        <span class="status-pill status-good" id="bottleneck-badge">バランス良好</span>
+                    </div>
+
+                    <div class="balance-bar-wrap">
+                        <div class="balance-labels">
+                            <span>CPU指数（目安）: <strong id="cpu-score-text">68</strong></span>
+                            <span>GPU指数（目安）: <strong id="gpu-score-text">72</strong></span>
+                        </div>
+                        <div class="balance-track">
+                            <div class="balance-cpu" id="cpu-bar" style="width: 49%;"></div>
+                            <div class="balance-gpu" id="gpu-bar" style="width: 51%;"></div>
+                        </div>
+                    </div>
+
+                    <p class="diag-text" id="bottleneck-comment">
+                        CPUとGPUの性能指数のバランスを確認しています。
+                    </p>
+
+                    <div class="psu-line">
+                        <span>推定最大消費電力 / 選択電源容量</span>
+                        <strong id="psu-check-text" style="color: var(--green);">約295W / 650W</strong>
+                    </div>
+                    <p class="metric-footnote">
+                        ※ 性能指数および消費電力は独自設定の目安値であり、実測値やピーク瞬時電力を保証するものではありません。
+                    </p>
+                </section>
+
+                <!-- Gaming FPS Estimate -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <svg class="svg-icon" viewBox="0 0 24 24">
+                                <rect x="2" y="6" width="20" height="12" rx="4"/>
+                                <path d="M8 12h4m-2-2v4M15 11h.01M17 13h.01"/>
+                            </svg>
+                            <span>想定フレームレート（1080p目安）</span>
+                        </h2>
+                        <span class="card-meta">独自算出の参考値</span>
+                    </div>
+
+                    <div class="fps-list" id="fps-list-container"></div>
+
+                    <div class="res-summary">
+                        <span>想定される主な利用帯域</span>
+                        <strong id="res-recommend-text" style="color: var(--accent);">フルHD（1080p）中心</strong>
+                    </div>
+                    <p class="metric-footnote">
+                        ※ フレームレートはゲームタイトルのアップデート、画質設定、アップスケーリング（DLSS/FSR等）の有無、シーンによって大きく変動する参考値です。
+                    </p>
+                </section>
+
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. パーツデータベース（参考基準値・概算）
+        // ==========================================
+        const PARTS_DB = {
+            cpu: [
+                { id: 'ryzen5_5500', name: 'AMD Ryzen 5 5500 (6コア/12スレッド)', short: 'Ryzen 5 5500', price: 13500, score: 48, tdp: 65, socket: 'AM4', mem: 'DDR4', tag: '入門目安' },
+                { id: 'i3_14100f', name: 'Intel Core i3-14100F (4コア/8スレッド)', short: 'Core i3-14100F', price: 16800, score: 52, tdp: 65, socket: 'LGA1700', mem: 'DDR4', tag: '入門〜標準' },
+                { id: 'ryzen7_5700x', name: 'AMD Ryzen 7 5700X (8コア/16スレッド)', short: 'Ryzen 7 5700X', price: 22800, score: 66, tdp: 65, socket: 'AM4', mem: 'DDR4', tag: 'AM4標準' },
+                { id: 'i5_14400f', name: 'Intel Core i5-14400F (10コア/16スレッド)', short: 'Core i5-14400F', price: 25800, score: 68, tdp: 65, socket: 'LGA1700', mem: 'DDR4', tag: 'LGA1700標準' },
+                { id: 'ryzen5_7500f', name: 'AMD Ryzen 5 7500F (6コア/12スレッド)', short: 'Ryzen 5 7500F', price: 26500, score: 73, tdp: 65, socket: 'AM5', mem: 'DDR5', tag: 'AM5入門' },
+                { id: 'ryzen5_9600x', name: 'AMD Ryzen 5 9600X (6コア/12スレッド)', short: 'Ryzen 5 9600X', price: 36800, score: 80, tdp: 65, socket: 'AM5', mem: 'DDR5', tag: 'AM5中堅' },
+                { id: 'ultra5_245kf', name: 'Intel Core Ultra 5 245KF (14コア)', short: 'Core Ultra 5 245KF', price: 42800, score: 82, tdp: 125, socket: 'LGA1851', mem: 'DDR5', tag: '作業・編集向け' },
+                { id: 'ryzen7_7800x3d', name: 'AMD Ryzen 7 7800X3D (8コア/3D V-Cache)', short: 'Ryzen 7 7800X3D', price: 56800, score: 93, tdp: 120, socket: 'AM5', mem: 'DDR5', tag: 'ゲーム上位' },
+                { id: 'ultra7_265k', name: 'Intel Core Ultra 7 265K (20コア)', short: 'Core Ultra 7 265K', price: 59800, score: 90, tdp: 125, socket: 'LGA1851', mem: 'DDR5', tag: 'マルチ作業上位' },
+                { id: 'ryzen7_9800x3d', name: 'AMD Ryzen 7 9800X3D (8コア/3D V-Cache)', short: 'Ryzen 7 9800X3D', price: 74800, score: 99, tdp: 120, socket: 'AM5', mem: 'DDR5', tag: 'ゲーム最上位帯' }
+            ],
+            gpu: [
+                { id: 'rtx3050_6g', name: 'GeForce RTX 3050 6GB', short: 'RTX 3050', price: 26800, score: 38, tdp: 70, vram: 6, tag: '低消費電力' },
+                { id: 'rx7600', name: 'Radeon RX 7600 8GB', short: 'RX 7600', price: 37800, score: 54, tdp: 165, vram: 8, tag: '1080p入門' },
+                { id: 'rtx3060_12g', name: 'GeForce RTX 3060 12GB', short: 'RTX 3060 12GB', price: 39800, score: 56, tdp: 170, vram: 12, tag: 'VRAM 12GB' },
+                { id: 'rtx4060', name: 'GeForce RTX 4060 8GB', short: 'RTX 4060', price: 43800, score: 60, tdp: 115, vram: 8, tag: '1080p標準' },
+                { id: 'rtx5050', name: 'GeForce RTX 5050 8GB (GDDR7)', short: 'RTX 5050', price: 44800, score: 64, tdp: 130, vram: 8, tag: '標準目安' },
+                { id: 'rtx5060', name: 'GeForce RTX 5060 8GB (GDDR7)', short: 'RTX 5060', price: 52800, score: 72, tdp: 145, vram: 8, tag: '1080p上位目安' },
+                { id: 'rx9060xt', name: 'Radeon RX 9060 XT 16GB', short: 'RX 9060 XT', price: 58800, score: 76, tdp: 180, vram: 16, tag: 'VRAM 16GB' },
+                { id: 'rtx5060ti_16g', name: 'GeForce RTX 5060 Ti 16GB', short: 'RTX 5060 Ti 16GB', price: 72800, score: 82, tdp: 180, vram: 16, tag: 'WQHD・VRAM16GB' },
+                { id: 'rtx5070', name: 'GeForce RTX 5070 12GB', short: 'RTX 5070', price: 94800, score: 89, tdp: 250, vram: 12, tag: 'WQHD上位目安' },
+                { id: 'rx9070xt', name: 'Radeon RX 9070 XT 16GB', short: 'RX 9070 XT', price: 104800, score: 93, tdp: 290, vram: 16, tag: '高解像度目安' },
+                { id: 'rtx5070ti', name: 'GeForce RTX 5070 Ti 16GB', short: 'RTX 5070 Ti', price: 134800, score: 96, tdp: 300, vram: 16, tag: '上位帯目安' },
+                { id: 'rtx5080', name: 'GeForce RTX 5080 16GB', short: 'RTX 5080', price: 184800, score: 100, tdp: 360, vram: 16, tag: '最上位帯目安' }
+            ],
+            ram: [
+                { id: 'ddr4_16g', name: 'DDR4-3200 16GB (8GB×2枚)', price: 6500, cap: 16, mem: 'DDR4' },
+                { id: 'ddr4_32g', name: 'DDR4-3200 32GB (16GB×2枚)', price: 11800, cap: 32, mem: 'DDR4' },
+                { id: 'ddr5_16g', name: 'DDR5-5600 16GB (8GB×2枚)', price: 8800, cap: 16, mem: 'DDR5' },
+                { id: 'ddr5_32g', name: 'DDR5-5600 32GB (16GB×2枚)', price: 15800, cap: 32, mem: 'DDR5' },
+                { id: 'ddr5_64g', name: 'DDR5-5600 64GB (32GB×2枚)', price: 31800, cap: 64, mem: 'DDR5' }
+            ],
+            ssd: [
+                { id: 'ssd_500g', name: '500GB NVMe M.2 SSD (PCIe Gen4)', cap: '500GB', price: 6800 },
+                { id: 'ssd_1tb', name: '1TB NVMe M.2 SSD (PCIe Gen4)', cap: '1TB', price: 10800 },
+                { id: 'ssd_2tb', name: '2TB NVMe M.2 SSD (PCIe Gen4 高速型)', cap: '2TB', price: 19800 },
+                { id: 'ssd_4tb', name: '4TB NVMe M.2 SSD (PCIe Gen4 大容量)', cap: '4TB', price: 38800 }
+            ],
+            mb: [
+                { id: 'mb_a520', name: 'B550 / A520 MicroATX マザーボード (AM4/DDR4)', price: 11800, socket: 'AM4' },
+                { id: 'mb_b760', name: 'B760 MicroATX マザーボード (LGA1700/DDR4)', price: 14800, socket: 'LGA1700' },
+                { id: 'mb_b650', name: 'B650 / B850 MicroATX マザーボード (AM5/DDR5)', price: 19800, socket: 'AM5' },
+                { id: 'mb_b860', name: 'B860 MicroATX マザーボード (LGA1851/DDR5)', price: 23800, socket: 'LGA1851' }
+            ],
+            psu: [
+                { id: 'psu_550w', name: '550W 80PLUS BRONZE 電源ユニット', price: 7500, watt: 550 },
+                { id: 'psu_650w', name: '650W 80PLUS BRONZE/GOLD 電源ユニット', price: 9800, watt: 650 },
+                { id: 'psu_750w', name: '750W 80PLUS GOLD 電源 (ATX3.1対応)', price: 13800, watt: 750 },
+                { id: 'psu_850w', name: '850W 80PLUS GOLD 電源 (ATX3.1対応)', price: 16800, watt: 850 },
+                { id: 'psu_1000w', name: '1000W 80PLUS GOLD 電源 (ATX3.1対応)', price: 22800, watt: 1000 }
+            ],
+            case_cooler: [
+                { id: 'case_std', name: 'ミニタワーPCケース + 標準空冷クーラー', price: 8800 },
+                { id: 'case_mid', name: '高エアフローPCケース + 120mmサイドフロー空冷', price: 13800 },
+                { id: 'case_high', name: '大型PCケース + ツインタワー空冷 / 240mm簡易水冷', price: 19800 }
+            ]
+        };
+
+        const PART_LABELS = {
+            cpu: 'CPU',
+            gpu: 'グラフィックボード',
+            ram: 'メモリ (RAM)',
+            ssd: 'SSDストレージ',
+            mb: 'マザーボード',
+            psu: '電源ユニット',
+            case_cooler: 'ケース・CPUクーラー'
+        };
+
+        const CPU_TO_GPU_MAP = {
+            ryzen5_5500:    { cost: 'rtx3050_6g',   perf: 'rx7600' },
+            i3_14100f:      { cost: 'rx7600',       perf: 'rtx4060' },
+            ryzen7_5700x:   { cost: 'rtx5050',      perf: 'rtx5060' },
+            i5_14400f:      { cost: 'rtx5050',      perf: 'rtx5060' },
+            ryzen5_7500f:   { cost: 'rtx5060',      perf: 'rx9060xt' },
+            ryzen5_9600x:   { cost: 'rx9060xt',     perf: 'rtx5060ti_16g' },
+            ultra5_245kf:   { cost: 'rtx5060ti_16g',perf: 'rtx5070' },
+            ryzen7_7800x3d: { cost: 'rtx5070',      perf: 'rtx5070ti' },
+            ultra7_265k:    { cost: 'rtx5070',      perf: 'rtx5070ti' },
+            ryzen7_9800x3d: { cost: 'rtx5070ti',    perf: 'rtx5080' }
+        };
+
+        const STORAGE_KEYS = {
+            apiKey: 'pc_planner_beta_gemini_api_key',
+            model: 'pc_planner_beta_gemini_model',
+            grounding: 'pc_planner_beta_gemini_grounding'
+        };
+
+        // ==========================================
+        // 2. アプリケーション状態
+        // ==========================================
+        let state = {
+            mode: 'budget',
+            budgetMan: 15,
+            purpose: 'balance',
+            cpuSubPlan: 'cost',
+            build: {},
+            tierLabel: '',
+            summaryHtml: '',
+            gemini: {
+                apiKey: '',
+                model: 'gemini-3.5-flash-lite',
+                grounding: true,
+                lastResultText: ''
+            }
+        };
+
+        // ==========================================
+        // 3. 初期化
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadGeminiSettings();
+            initSelectors();
+            generateFromBudget();
+        });
+
+        function loadGeminiSettings() {
+            try {
+                const savedKey = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
+                const savedModel = localStorage.getItem(STORAGE_KEYS.model) || 'gemini-3.5-flash-lite';
+                const savedGrounding = localStorage.getItem(STORAGE_KEYS.grounding);
+
+                state.gemini.apiKey = savedKey;
+                state.gemini.model = savedModel;
+                state.gemini.grounding = savedGrounding === null ? true : savedGrounding === 'true';
+            } catch (e) {
+                // ストレージ利用不可時は初期状態のまま継続
+            }
+
+            document.getElementById('gemini-api-key-input').value = state.gemini.apiKey;
+            document.getElementById('gemini-model-select').value = state.gemini.model;
+            document.getElementById('gemini-grounding-check').checked = state.gemini.grounding;
+            document.getElementById('gemini-inline-grounding').checked = state.gemini.grounding;
+            updateGeminiStatusUI();
+        }
+
+        function updateGeminiStatusUI() {
+            const pill = document.getElementById('header-api-status');
+            const caption = document.getElementById('gemini-model-caption');
+            const hasKey = Boolean(state.gemini.apiKey && state.gemini.apiKey.trim().length > 0);
+
+            if (hasKey) {
+                pill.className = 'api-status-pill connected';
+                pill.innerHTML = `
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                        <path d="M20 6 9 17l-5-5"/>
+                    </svg>
+                    <span>APIキー設定済</span>
+                `;
+                caption.textContent = `モデル: ${state.gemini.model}`;
+            } else {
+                pill.className = 'api-status-pill';
+                pill.innerHTML = `
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 8v4m0 4h.01"/>
+                    </svg>
+                    <span>APIキー未設定</span>
+                `;
+                caption.textContent = 'APIキー未設定（設定から登録可能）';
+            }
+        }
+
+        function openApiModal() {
+            document.getElementById('gemini-api-key-input').value = state.gemini.apiKey;
+            document.getElementById('gemini-model-select').value = state.gemini.model;
+            document.getElementById('gemini-grounding-check').checked = state.gemini.grounding;
+            document.getElementById('api-modal').classList.remove('hidden');
+        }
+
+        function closeApiModal() {
+            document.getElementById('api-modal').classList.add('hidden');
+        }
+
+        function saveGeminiSettings() {
+            const keyVal = document.getElementById('gemini-api-key-input').value.trim();
+            const modelVal = document.getElementById('gemini-model-select').value;
+            const groundVal = document.getElementById('gemini-grounding-check').checked;
+
+            state.gemini.apiKey = keyVal;
+            state.gemini.model = modelVal;
+            state.gemini.grounding = groundVal;
+            document.getElementById('gemini-inline-grounding').checked = groundVal;
+
+            try {
+                if (keyVal) localStorage.setItem(STORAGE_KEYS.apiKey, keyVal);
+                else localStorage.removeItem(STORAGE_KEYS.apiKey);
+                localStorage.setItem(STORAGE_KEYS.model, modelVal);
+                localStorage.setItem(STORAGE_KEYS.grounding, String(groundVal));
+            } catch (e) {
+                showToast('ブラウザへの保存は制限されましたが、現在の画面内では有効です');
+            }
+
+            updateGeminiStatusUI();
+            closeApiModal();
+            showToast('Gemini API設定を更新しました');
+        }
+
+        function clearGeminiSettings() {
+            state.gemini.apiKey = '';
+            state.gemini.model = 'gemini-3.5-flash-lite';
+            state.gemini.grounding = true;
+            document.getElementById('gemini-api-key-input').value = '';
+            document.getElementById('gemini-model-select').value = 'gemini-3.5-flash-lite';
+            document.getElementById('gemini-grounding-check').checked = true;
+            document.getElementById('gemini-inline-grounding').checked = true;
+
+            try {
+                localStorage.removeItem(STORAGE_KEYS.apiKey);
+                localStorage.removeItem(STORAGE_KEYS.model);
+                localStorage.removeItem(STORAGE_KEYS.grounding);
+            } catch (e) {
+                // 無視
+            }
+
+            updateGeminiStatusUI();
+            showToast('保存済みのGemini API設定を削除しました');
+        }
+
+        function syncGroundingToggle(source) {
+            if (source === 'inline') {
+                const checked = document.getElementById('gemini-inline-grounding').checked;
+                state.gemini.grounding = checked;
+                document.getElementById('gemini-grounding-check').checked = checked;
+                try {
+                    localStorage.setItem(STORAGE_KEYS.grounding, String(checked));
+                } catch (e) {
+                    // 無視
+                }
+            }
+        }
+
+        function initSelectors() {
+            const cpuSel = document.getElementById('cpu-only-select');
+            const gpuSel = document.getElementById('gpu-only-select');
+
+            PARTS_DB.cpu.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = `${c.name}（基準単価 ¥${c.price.toLocaleString()}）`;
+                if (c.id === 'i5_14400f') opt.selected = true;
+                cpuSel.appendChild(opt);
+            });
+
+            PARTS_DB.gpu.forEach(g => {
+                const opt = document.createElement('option');
+                opt.value = g.id;
+                opt.textContent = `${g.name}（基準単価 ¥${g.price.toLocaleString()}）`;
+                if (g.id === 'rtx5060') opt.selected = true;
+                gpuSel.appendChild(opt);
+            });
+        }
+
+        // ==========================================
+        // 4. モード切替＆操作ハンドラ
+        // ==========================================
+        function switchMode(mode) {
+            state.mode = mode;
+            ['budget', 'cpu', 'gpu'].forEach(m => {
+                document.getElementById(`tab-${m}`).classList.toggle('active', m === mode);
+                document.getElementById(`panel-${m}`).classList.toggle('hidden', m !== mode);
+            });
+
+            if (mode === 'budget') generateFromBudget();
+            else if (mode === 'cpu') generateFromCpuOnly();
+            else generateFromGpuOnly();
+        }
+
+        function setBudget(val) {
+            state.budgetMan = parseInt(val, 10);
+            document.getElementById('budget-slider').value = state.budgetMan;
+            document.getElementById('budget-display').textContent = state.budgetMan;
+            document.getElementById('budget-exact').textContent = `（${(state.budgetMan * 10000).toLocaleString()}円目安）`;
+
+            document.querySelectorAll('#budget-presets .pill-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.startsWith(`${state.budgetMan}万円`));
+            });
+
+            generateFromBudget();
+        }
+
+        function setPurpose(purpose) {
+            state.purpose = purpose;
+            document.querySelectorAll('#purpose-grid .purpose-item').forEach(el => {
+                el.classList.toggle('active', el.dataset.purpose === purpose);
+            });
+            generateFromBudget();
+        }
+
+        function quickPickCpu(cpuId) {
+            document.getElementById('cpu-only-select').value = cpuId;
+            generateFromCpuOnly();
+        }
+
+        function selectCpuSubPlan(plan) {
+            state.cpuSubPlan = plan;
+            document.getElementById('cpu-plan-cost').classList.toggle('active', plan === 'cost');
+            document.getElementById('cpu-plan-perf').classList.toggle('active', plan === 'perf');
+            generateFromCpuOnly();
+        }
+
+        function quickPickGpu(gpuId) {
+            document.getElementById('gpu-only-select').value = gpuId;
+            generateFromGpuOnly();
+        }
+
+        function resetCurrentMode() {
+            if (state.mode === 'budget') generateFromBudget();
+            else if (state.mode === 'cpu') generateFromCpuOnly();
+            else generateFromGpuOnly();
+            showToast('初期の構成案に戻しました');
+        }
+
+        // ==========================================
+        // 5. 構成案の自動生成ロジック
+        // ==========================================
+        function generateFromBudget() {
+            const b = state.budgetMan;
+            const p = state.purpose;
+            let build = {};
+
+            if (b <= 11) {
+                state.tierLabel = `${b}万円目安・入門構成案`;
+                build = {
+                    cpu: 'ryzen5_5500',
+                    gpu: b >= 10 ? 'rx7600' : 'rtx3050_6g',
+                    ram: 'ddr4_16g',
+                    ssd: b >= 11 ? 'ssd_1tb' : 'ssd_500g',
+                    mb: 'mb_a520',
+                    psu: 'psu_550w',
+                    case_cooler: 'case_std'
+                };
+                state.summaryHtml = `<strong>構成の概要：</strong> フルHD（1080p）環境での一般的なゲームや普段使いを想定した入門向け構成案です。`;
+            } else if (b <= 14) {
+                state.tierLabel = `${b}万円目安・フルHD標準構成案`;
+                build = {
+                    cpu: p === 'creative' ? 'i5_14400f' : 'ryzen7_5700x',
+                    gpu: p === 'creative' ? 'rtx3060_12g' : 'rtx4060',
+                    ram: p === 'creative' ? 'ddr4_32g' : 'ddr4_16g',
+                    ssd: 'ssd_1tb',
+                    mb: p === 'creative' ? 'mb_b760' : 'mb_a520',
+                    psu: 'psu_650w',
+                    case_cooler: 'case_std'
+                };
+                state.summaryHtml = `<strong>構成の概要：</strong> パーツ単価を抑えつつ、フルHD解像度での利用を想定した標準的な構成案です。`;
+            } else if (b <= 16) {
+                state.tierLabel = `${b}万円目安・標準構成案`;
+                if (p === 'gaming') {
+                    build = {
+                        cpu: 'ryzen7_5700x',
+                        gpu: 'rtx5060',
+                        ram: 'ddr4_16g',
+                        ssd: 'ssd_1tb',
+                        mb: 'mb_a520',
+                        psu: 'psu_650w',
+                        case_cooler: 'case_mid'
+                    };
+                    state.summaryHtml = `<strong>15万円目安・ゲーム重視案：</strong> CPUにRyzen 7 5700Xを採用し、GPUにRTX 5060を割り当てた構成案です（実際の販売価格は変動します）。`;
+                } else if (p === 'creative') {
+                    build = {
+                        cpu: 'i5_14400f',
+                        gpu: 'rtx3060_12g',
+                        ram: 'ddr4_32g',
+                        ssd: 'ssd_1tb',
+                        mb: 'mb_b760',
+                        psu: 'psu_650w',
+                        case_cooler: 'case_mid'
+                    };
+                    state.summaryHtml = `<strong>15万円目安・作業/編集重視案：</strong> Core i5-14400F、DDR4 32GBメモリ、VRAM 12GBのRTX 3060 12GBを組み合わせた構成案です。`;
+                } else {
+                    build = {
+                        cpu: 'i5_14400f',
+                        gpu: 'rtx5050',
+                        ram: 'ddr4_16g',
+                        ssd: 'ssd_1tb',
+                        mb: 'mb_b760',
+                        psu: 'psu_650w',
+                        case_cooler: 'case_mid'
+                    };
+                    state.summaryHtml = `<strong>15万円目安・バランス重視案：</strong> Core i5-14400F（またはRyzen 7 5700X）とRTX 5050（セールや価格動向次第でRTX 5060も候補）を軸とした構成案です。`;
+                }
+            } else if (b <= 21) {
+                state.tierLabel = `${b}万円目安・DDR5移行構成案`;
+                build = {
+                    cpu: p === 'gaming' ? 'ryzen5_7500f' : 'ryzen5_9600x',
+                    gpu: p === 'creative' ? 'rtx5060ti_16g' : (b >= 19 ? 'rx9060xt' : 'rtx5060'),
+                    ram: 'ddr5_32g',
+                    ssd: 'ssd_1tb',
+                    mb: 'mb_b650',
+                    psu: 'psu_750w',
+                    case_cooler: 'case_mid'
+                };
+                state.summaryHtml = `<strong>構成の概要：</strong> AM5ソケットおよびDDR5メモリ（32GB）を中心とした構成案です。`;
+            } else if (b <= 28) {
+                state.tierLabel = `${b}万円目安・WQHD想定構成案`;
+                build = {
+                    cpu: p === 'creative' ? 'ultra5_245kf' : 'ryzen7_7800x3d',
+                    gpu: p === 'creative' ? 'rtx5060ti_16g' : 'rtx5070',
+                    ram: 'ddr5_32g',
+                    ssd: 'ssd_2tb',
+                    mb: p === 'creative' ? 'mb_b860' : 'mb_b650',
+                    psu: 'psu_750w',
+                    case_cooler: 'case_mid'
+                };
+                state.summaryHtml = `<strong>構成の概要：</strong> WQHD解像度や動画編集・複数作業を想定し、SSD 2TBおよび上位GPU・CPUを組み合わせた構成案です。`;
+            } else {
+                state.tierLabel = `${b}万円目安・上位構成案`;
+                build = {
+                    cpu: p === 'creative' ? 'ultra7_265k' : 'ryzen7_9800x3d',
+                    gpu: b >= 38 ? 'rtx5080' : 'rtx5070ti',
+                    ram: p === 'creative' ? 'ddr5_64g' : 'ddr5_32g',
+                    ssd: b >= 38 ? 'ssd_4tb' : 'ssd_2tb',
+                    mb: p === 'creative' ? 'mb_b860' : 'mb_b650',
+                    psu: b >= 38 ? 'psu_1000w' : 'psu_850w',
+                    case_cooler: 'case_high'
+                };
+                state.summaryHtml = `<strong>構成の概要：</strong> 高負荷な描画処理や大容量メモリ・ストレージを必要とする用途を想定した上位構成案です。`;
+            }
+
+            state.build = build;
+            renderAll();
+        }
+
+        function generateFromCpuOnly() {
+            const cpuId = document.getElementById('cpu-only-select').value;
+            const cpu = PARTS_DB.cpu.find(c => c.id === cpuId);
+            const pair = CPU_TO_GPU_MAP[cpuId] || { cost: 'rtx5050', perf: 'rtx5060' };
+
+            const costGpu = PARTS_DB.gpu.find(g => g.id === pair.cost);
+            const perfGpu = PARTS_DB.gpu.find(g => g.id === pair.perf);
+
+            document.getElementById('cpu-plan-cost-name').textContent = `${costGpu.short}（目安 ¥${costGpu.price.toLocaleString()}）`;
+            document.getElementById('cpu-plan-perf-name').textContent = `${perfGpu.short}（目安 ¥${perfGpu.price.toLocaleString()}）`;
+
+            const chosenGpu = state.cpuSubPlan === 'cost' ? costGpu : perfGpu;
+            state.build = buildSupportingParts(cpu, chosenGpu);
+
+            const planLabel = state.cpuSubPlan === 'cost' ? 'プラン1：コスト抑制・標準' : 'プラン2：描画性能・上位';
+            state.tierLabel = `CPU指定：${cpu.short}（${planLabel}）`;
+            state.summaryHtml = `<strong>CPU基準の適合案：</strong> 「${cpu.short}」の性能指数に合わせて「${chosenGpu.short}」および適合規格（${cpu.socket} / ${cpu.mem}）の周辺パーツを仮選定しました。`;
+
+            renderAll();
+        }
+
+        function generateFromGpuOnly() {
+            const gpuId = document.getElementById('gpu-only-select').value;
+            const gpu = PARTS_DB.gpu.find(g => g.id === gpuId);
+
+            let cpuId = 'i5_14400f';
+            if (gpu.score <= 45) cpuId = 'ryzen5_5500';
+            else if (gpu.score <= 65) cpuId = 'i5_14400f';
+            else if (gpu.score <= 78) cpuId = 'ryzen5_7500f';
+            else if (gpu.score <= 90) cpuId = 'ryzen7_7800x3d';
+            else cpuId = 'ryzen7_9800x3d';
+
+            const cpu = PARTS_DB.cpu.find(c => c.id === cpuId);
+            state.build = buildSupportingParts(cpu, gpu);
+
+            state.tierLabel = `GPU指定：${gpu.short} + ${cpu.short}`;
+            state.summaryHtml = `<strong>GPU基準の適合案：</strong> 「${gpu.short}」を基準に、性能指数の乖離が大きくならないよう「${cpu.short}」を組み合わせた参考構成案です。`;
+
+            renderAll();
+        }
+
+        function buildSupportingParts(cpu, gpu) {
+            let mbId = 'mb_a520';
+            if (cpu.socket === 'LGA1700') mbId = 'mb_b760';
+            else if (cpu.socket === 'AM5') mbId = 'mb_b650';
+            else if (cpu.socket === 'LGA1851') mbId = 'mb_b860';
+
+            let ramId = cpu.mem === 'DDR5' ? 'ddr5_32g' : 'ddr4_16g';
+            if (gpu.score >= 72 && cpu.mem === 'DDR4') ramId = 'ddr4_32g';
+
+            const totalTdp = cpu.tdp + gpu.tdp + 85;
+            let psuId = 'psu_550w';
+            if (totalTdp > 440) psuId = 'psu_1000w';
+            else if (totalTdp > 360) psuId = 'psu_850w';
+            else if (totalTdp > 290) psuId = 'psu_750w';
+            else if (totalTdp > 220) psuId = 'psu_650w';
+
+            return {
+                cpu: cpu.id,
+                gpu: gpu.id,
+                ram: ramId,
+                ssd: gpu.score >= 80 ? 'ssd_2tb' : 'ssd_1tb',
+                mb: mbId,
+                psu: psuId,
+                case_cooler: gpu.score >= 80 ? 'case_high' : (gpu.score >= 60 ? 'case_mid' : 'case_std')
+            };
+        }
+
+        // ==========================================
+        // 6. 個別パーツ変更＆ソケット整合
+        // ==========================================
+        function onPartSelectChange(cat, newId) {
+            state.build[cat] = newId;
+
+            if (cat === 'cpu') {
+                const newCpu = PARTS_DB.cpu.find(c => c.id === newId);
+                const curMb = PARTS_DB.mb.find(m => m.id === state.build.mb);
+                const curRam = PARTS_DB.ram.find(r => r.id === state.build.ram);
+
+                if (curMb.socket !== newCpu.socket) {
+                    const m = PARTS_DB.mb.find(x => x.socket === newCpu.socket);
+                    if (m) state.build.mb = m.id;
+                }
+                if (curRam.mem !== newCpu.mem) {
+                    const r = PARTS_DB.ram.find(x => x.mem === newCpu.mem && x.cap === curRam.cap)
+                           || PARTS_DB.ram.find(x => x.mem === newCpu.mem);
+                    if (r) state.build.ram = r.id;
+                }
+                showToast(`CPU変更に合わせ、マザーボードとメモリ（${newCpu.mem}）を自動調整しました`);
+            }
+
+            renderAll();
+        }
+
+        // ==========================================
+        // 7. 全体描画
+        // ==========================================
+        function renderAll() {
+            document.getElementById('build-tier-label').textContent = state.tierLabel;
+            document.getElementById('build-summary-note').innerHTML = state.summaryHtml;
+
+            const totalPrice = renderPartsTable();
+            renderThreeTierPrices(totalPrice);
+            renderDiagnostics();
+            renderDiyAdvice();
+            renderSearchKeywords();
+        }
+
+        function renderPartsTable() {
+            const container = document.getElementById('parts-list-container');
+            container.innerHTML = '';
+
+            const curCpu = PARTS_DB.cpu.find(c => c.id === state.build.cpu);
+            let total = 0;
+
+            Object.keys(PART_LABELS).forEach(cat => {
+                const selected = PARTS_DB[cat].find(p => p.id === state.build[cat]);
+                total += selected.price;
+
+                let options = PARTS_DB[cat];
+                if (cat === 'mb') options = PARTS_DB.mb.filter(m => m.socket === curCpu.socket);
+                if (cat === 'ram') options = PARTS_DB.ram.filter(r => r.mem === curCpu.mem);
+
+                const row = document.createElement('div');
+                row.className = 'part-row';
+
+                const optsHtml = options.map(opt => {
+                    const sel = opt.id === selected.id ? 'selected' : '';
+                    return `<option value="${opt.id}" ${sel}>${opt.name}</option>`;
+                }).join('');
+
+                row.innerHTML = `
+                    <div>
+                        <div class="part-cat">${PART_LABELS[cat]}</div>
+                        ${selected.tag ? `<span class="part-tag-mini">${selected.tag}</span>` : ''}
+                    </div>
+                    <div>
+                        <select class="clean-select" onchange="onPartSelectChange('${cat}', this.value)">
+                            ${optsHtml}
+                        </select>
+                    </div>
+                    <div class="part-price">¥${selected.price.toLocaleString()}</div>
+                `;
+                container.appendChild(row);
+            });
+
+            document.getElementById('footer-total-price').textContent = `¥${total.toLocaleString()}`;
+
+            const diffEl = document.getElementById('budget-diff-text');
+            if (state.mode === 'budget') {
+                const budgetYen = state.budgetMan * 10000;
+                const diff = budgetYen - total;
+                if (diff >= 0) {
+                    diffEl.style.color = 'var(--green)';
+                    diffEl.textContent = `予算 ${state.budgetMan}万円以内（基準合算との差額目安 ¥${diff.toLocaleString()}）`;
+                } else {
+                    diffEl.style.color = 'var(--amber)';
+                    diffEl.textContent = `予算 ${state.budgetMan}万円に対し基準合算が ¥${Math.abs(diff).toLocaleString()} 超過目安です`;
+                }
+            } else {
+                diffEl.style.color = 'var(--text-secondary)';
+                diffEl.textContent = `プルダウンから各パーツを変更して合算目安を確認できます`;
+            }
+
+            return total;
+        }
+
+        function renderThreeTierPrices(diyTotal) {
+            document.getElementById('price-diy').textContent = `¥${diyTotal.toLocaleString()}`;
+
+            const btoLow = Math.round((diyTotal + 12000) / 1000) * 1000;
+            const btoHigh = Math.round((diyTotal + 24000) / 1000) * 1000;
+            document.getElementById('price-bto').textContent = `¥${btoLow.toLocaleString()}〜${btoHigh.toLocaleString()}`;
+
+            const usedLow = Math.round((diyTotal * 0.64) / 1000) * 1000;
+            const usedHigh = Math.round((diyTotal * 0.74) / 1000) * 1000;
+            document.getElementById('price-used').textContent = `約 ¥${usedLow.toLocaleString()}〜${usedHigh.toLocaleString()}`;
+        }
+
+        function renderDiagnostics() {
+            const cpu = PARTS_DB.cpu.find(c => c.id === state.build.cpu);
+            const gpu = PARTS_DB.gpu.find(g => g.id === state.build.gpu);
+            const ram = PARTS_DB.ram.find(r => r.id === state.build.ram);
+            const psu = PARTS_DB.psu.find(p => p.id === state.build.psu);
+
+            document.getElementById('cpu-score-text').textContent = cpu.score;
+            document.getElementById('gpu-score-text').textContent = gpu.score;
+
+            const sum = cpu.score + gpu.score;
+            document.getElementById('cpu-bar').style.width = `${Math.round((cpu.score / sum) * 100)}%`;
+            document.getElementById('gpu-bar').style.width = `${Math.round((gpu.score / sum) * 100)}%`;
+
+            const diff = gpu.score - cpu.score;
+            const badge = document.getElementById('bottleneck-badge');
+            const comment = document.getElementById('bottleneck-comment');
+
+            if (Math.abs(diff) <= 10) {
+                badge.textContent = 'バランス良好';
+                badge.className = 'status-pill status-good';
+                comment.textContent = `${cpu.short} と ${gpu.short} の設定指数差は小さく、偏りの少ない組み合わせ目安です。`;
+            } else if (diff > 10 && diff <= 20) {
+                badge.textContent = 'GPU寄りの配分';
+                badge.className = 'status-pill status-good';
+                comment.textContent = `GPUの性能指数がCPUよりやや高い配分目安です。高画質設定や解像度負荷の高い用途を想定しています。`;
+            } else if (diff > 20) {
+                badge.textContent = 'CPU側の差に留意';
+                badge.className = 'status-pill status-warn';
+                comment.textContent = `GPUに対してCPUの性能指数がやや低めの組み合わせです。用途やタイトルによってはCPU側の性能が伸びしろになる場合があります。`;
+            } else {
+                badge.textContent = 'CPU寄りの配分';
+                badge.className = 'status-pill status-good';
+                comment.textContent = `CPUの性能指数がGPUよりやや高い配分目安です。マルチタスクやCPU負荷の高い処理との併用を想定しています。`;
+            }
+
+            const estWatt = cpu.tdp + gpu.tdp + 85;
+            const psuEl = document.getElementById('psu-check-text');
+            if (psu.watt >= estWatt * 1.35) {
+                psuEl.style.color = 'var(--green)';
+                psuEl.textContent = `約${estWatt}W / ${psu.watt}W（余裕目安）`;
+            } else if (psu.watt >= estWatt * 1.15) {
+                psuEl.style.color = 'var(--accent)';
+                psuEl.textContent = `約${estWatt}W / ${psu.watt}W（標準目安）`;
+            } else {
+                psuEl.style.color = 'var(--red)';
+                psuEl.textContent = `約${estWatt}W / ${psu.watt}W（容量要確認）`;
+            }
+
+            const effScore = (gpu.score * 0.72) + (cpu.score * 0.28) + (ram.cap >= 32 ? 2 : 0);
+            const games = [
+                { name: 'Valorant / CS2（競技設定・参考）', fps: Math.min(540, Math.round(effScore * 5.1)), max: 360 },
+                { name: 'Apex Legends / Fortnite（中〜高設定・参考）', fps: Math.min(300, Math.round(effScore * 2.65)), max: 240 },
+                { name: 'モンハンワイルズ（高設定・アップスケール想定）', fps: Math.min(180, Math.round(effScore * 1.38)), max: 144 },
+                { name: 'Minecraft 影MOD（標準シェーダー・参考）', fps: Math.min(240, Math.round(effScore * 1.75)), max: 165 }
+            ];
+
+            document.getElementById('fps-list-container').innerHTML = games.map(g => {
+                const pct = Math.min(100, Math.round((g.fps / g.max) * 100));
+                return `
+                    <div>
+                        <div class="fps-row-top">
+                            <span class="fps-game">${g.name}</span>
+                            <span class="fps-val">約 ${g.fps} FPS（目安）</span>
+                        </div>
+                        <div class="fps-track">
+                            <div class="fps-fill" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const resEl = document.getElementById('res-recommend-text');
+            if (gpu.score >= 92) resEl.textContent = '高解像度（WQHD〜4K）も視野に入る帯域目安';
+            else if (gpu.score >= 80) resEl.textContent = 'WQHD（1440p）中心の目安';
+            else if (gpu.score >= 60) resEl.textContent = 'フルHD（1080p）中心の目安';
+            else resEl.textContent = 'フルHD（1080p・設定調整前提）目安';
+        }
+
+        function renderDiyAdvice() {
+            const cpu = PARTS_DB.cpu.find(c => c.id === state.build.cpu);
+            const gpu = PARTS_DB.gpu.find(g => g.id === state.build.gpu);
+            const ram = PARTS_DB.ram.find(r => r.id === state.build.ram);
+
+            const tips = [];
+
+            if (cpu.socket === 'AM4') {
+                tips.push({
+                    title: 'AM4マザーボードのBIOS対応状況の確認',
+                    body: 'Ryzen 5000シリーズを使用する場合、マザーボード側のBIOSバージョンが対応済みであるかご確認ください。中古または長期在庫品では事前確認が重要です。'
+                });
+            } else if (cpu.socket === 'AM5' || cpu.socket === 'LGA1851') {
+                tips.push({
+                    title: '初回起動時のメモリトレーニング（初期設定動作）について',
+                    body: `${cpu.mem}環境では初回電源投入時にメモリ初期化（トレーニング）が行われ、画面表示までに時間を要する場合があります。仕様や製品説明書をご確認のうえお待ちください。`
+                });
+            }
+
+            if (gpu.tdp >= 250) {
+                tips.push({
+                    title: '電源コネクタの確実な接続とケース寸法・クリアランスの確認',
+                    body: '消費電力が大きめのGPUでは、電源ケーブルの差し込み状態やPCケース内の搭載可能長・サイドパネルとの干渉を事前に実測・仕様表でご確認ください。'
+                });
+            } else {
+                tips.push({
+                    title: '映像出力ケーブルの接続先端子をご確認ください',
+                    body: 'グラフィックボードを搭載する場合は、マザーボード側ではなくグラフィックボード側の映像出力端子にケーブルを接続してください。'
+                });
+            }
+
+            tips.push({
+                title: `メモリ（${ram.cap}GB）のスロット配置と動作設定の確認`,
+                body: '2枚組メモリを使用する場合はマザーボードの推奨スロット位置を確認し、必要に応じてBIOS/UEFIでXMPやEXPO等のプロファイル設定をご確認ください（定格動作を超える設定は自己責任となります）。'
+            });
+
+            tips.push({
+                title: '中古パーツを検討する際の一般的な留意点',
+                body: '中古パーツや中古PCを検討される際は、保証の有無や稼働状況・付属品をよくご確認ください。ストレージや電源ユニットは経年劣化や安全面の観点から新品を選ばれるケースが多く見られます。'
+            });
+
+            document.getElementById('diy-advice-list').innerHTML = tips.map((t, idx) => `
+                <li class="advice-item">
+                    <span class="advice-num">${idx + 1}</span>
+                    <div>
+                        <strong>${t.title}</strong>
+                        <span>${t.body}</span>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        function renderSearchKeywords() {
+            const cpu = PARTS_DB.cpu.find(c => c.id === state.build.cpu);
+            const gpu = PARTS_DB.gpu.find(g => g.id === state.build.gpu);
+            const ram = PARTS_DB.ram.find(r => r.id === state.build.ram);
+            const ssd = PARTS_DB.ssd.find(s => s.id === state.build.ssd);
+
+            const groups = [
+                {
+                    title: 'BTOパソコン・通販サイトで完成品を探す際の検索語句例',
+                    words: [
+                        `${cpu.short} ${gpu.short} BTO`,
+                        `${gpu.short} メモリ${ram.cap}GB SSD ${ssd.cap}`,
+                        `${gpu.short} 搭載PC`
+                    ]
+                },
+                {
+                    title: '価格比較サイト・通販でパーツ単体を探す際の検索語句例',
+                    words: [
+                        `${cpu.short} BOX`,
+                        `${gpu.short} グラフィックボード`,
+                        `${cpu.mem} ${ram.cap}GB 2枚組`
+                    ]
+                },
+                {
+                    title: '中古ショップ・フリマサイトで相場を確認する際の検索語句例',
+                    words: [
+                        `${gpu.short} 中古`,
+                        `${cpu.short} 中古`,
+                        `${gpu.short} 中古 PC`
+                    ]
+                }
+            ];
+
+            document.getElementById('search-keywords-container').innerHTML = groups.map(g => `
+                <div class="keyword-group">
+                    <div class="keyword-group-title">${g.title}</div>
+                    <div class="keyword-chips">
+                        ${g.words.map(w => `
+                            <button class="kw-chip" onclick="copyText('${w.replace(/'/g, "\\'")}')">
+                                <span>${w}</span>
+                                <span class="kw-copy-label">コピー</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // 8. Gemini API 照会処理
+        // ==========================================
+        function buildCurrentBuildSummaryText() {
+            let total = 0;
+            const lines = [];
+            Object.keys(PART_LABELS).forEach(cat => {
+                const p = PARTS_DB[cat].find(x => x.id === state.build[cat]);
+                total += p.price;
+                lines.push(`- ${PART_LABELS[cat]}: ${p.name}（アプリ内基準単価 ¥${p.price.toLocaleString()}）`);
+            });
+            lines.push(`- アプリ内パーツ合算目安: ¥${total.toLocaleString()}`);
+            lines.push(`- 現在のモード: ${state.mode} / 表示ラベル: ${state.tierLabel}`);
+            if (state.mode === 'budget') {
+                lines.push(`- 指定予算目安: ${state.budgetMan}万円 / 用途区分: ${state.purpose}`);
+            }
+            return lines.join('\n');
+        }
+
+        async function runGeminiInquiry() {
+            const apiKey = (state.gemini.apiKey || '').trim();
+            if (!apiKey) {
+                showToast('先に「APIキー設定」からGemini APIキーをご登録ください');
+                openApiModal();
+                return;
+            }
+
+            const runBtn = document.getElementById('gemini-run-btn');
+            const panel = document.getElementById('gemini-result-panel');
+            const metaEl = document.getElementById('gemini-result-meta');
+            const bodyEl = document.getElementById('gemini-response-text');
+            const sourcesBox = document.getElementById('gemini-sources-container');
+            const sourcesList = document.getElementById('gemini-sources-list');
+
+            const userPrompt = document.getElementById('gemini-prompt-input').value.trim();
+            const useGrounding = document.getElementById('gemini-inline-grounding').checked;
+            const model = state.gemini.model || 'gemini-3.5-flash-lite';
+
+            runBtn.disabled = true;
+            panel.classList.remove('hidden');
+            metaEl.textContent = `モデル: ${model} ｜ 照会中...`;
+            bodyEl.textContent = 'Gemini APIへ構成情報を送信し、回答を取得しています。しばらくお待ちください。';
+            sourcesBox.classList.add('hidden');
+            sourcesList.innerHTML = '';
+
+            const buildSummary = buildCurrentBuildSummaryText();
+            const systemInstruction = [
+                'あなたはPC構成の検討を支援するアシスタントです。',
+                '丁寧な日本語（です・ます調）で回答してください。',
+                '価格、性能、FPS、互換性、検索結果に基づく情報であっても、100%の正確性や最新在庫・動作を保証するものではないこと、最終確認は販売店やメーカー公式情報で行うべきことを自然に含めてください。',
+                '現在の構成に対する評価、確認すべき点、代替案や改善案を整理して分かりやすく記載してください。'
+            ].join('\n');
+
+            const promptText = [
+                '以下のPC構成案について確認・分析をお願いします。',
+                '',
+                '【現在の構成情報】',
+                buildSummary,
+                '',
+                '【ユーザーからの質問・要望】',
+                userPrompt || 'この構成のバランス、購入・組み立て時に確認すべき注意点、より良くするための代替案があれば教えてください。'
+            ].join('\n');
+
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            const requestBody = {
+                systemInstruction: {
+                    parts: [{ text: systemInstruction }]
+                },
+                contents: [
+                    {
+                        role: 'user',
+                        parts: [{ text: promptText }]
+                    }
+                ]
+            };
+
+            if (useGrounding) {
+                requestBody.tools = [{ google_search: {} }];
+            }
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    const errMsg = (data && data.error && data.error.message)
+                        ? data.error.message
+                        : `HTTP ${response.status} エラーが発生しました`;
+                    throw new Error(errMsg);
+                }
+
+                const candidate = data.candidates && data.candidates[0];
+                const parts = (candidate && candidate.content && candidate.content.parts) || [];
+                const answerText = parts.map(pt => pt.text || '').filter(Boolean).join('\n').trim();
+
+                state.gemini.lastResultText = answerText || '回答テキストが空でした。';
+                metaEl.textContent = `モデル: ${model}${useGrounding ? ' ｜ Google検索グラウンディング有効' : ''}`;
+                bodyEl.textContent = state.gemini.lastResultText;
+
+                // グラウンディングの参照ソース抽出
+                const groundingMeta = candidate && candidate.groundingMetadata;
+                const chunks = (groundingMeta && groundingMeta.groundingChunks) || [];
+                const links = [];
+                chunks.forEach(ch => {
+                    if (ch.web && ch.web.uri) {
+                        links.push({
+                            title: ch.web.title || ch.web.uri,
+                            uri: ch.web.uri
+                        });
+                    }
+                });
+
+                if (links.length > 0) {
+                    sourcesList.innerHTML = links.map(item => {
+                        const safeTitle = escapeHtml(item.title);
+                        const safeUri = escapeHtml(item.uri);
+                        return `<li><a href="${safeUri}" target="_blank" rel="noopener noreferrer">${safeTitle}</a></li>`;
+                    }).join('');
+                    sourcesBox.classList.remove('hidden');
+                } else {
+                    sourcesBox.classList.add('hidden');
+                }
+
+                showToast('Gemini APIからの照会が完了しました');
+            } catch (err) {
+                metaEl.textContent = `モデル: ${model} ｜ 照会エラー`;
+                bodyEl.textContent = `照会中にエラーが発生しました。\n内容: ${err.message}\n\nAPIキーの入力内容、通信環境、または利用枠をご確認ください。`;
+                sourcesBox.classList.add('hidden');
+                showToast('照会に失敗しました');
+            } finally {
+                runBtn.disabled = false;
+            }
+        }
+
+        function copyGeminiResult() {
+            if (!state.gemini.lastResultText) {
+                showToast('コピーする照会結果がありません');
+                return;
+            }
+            copyText(state.gemini.lastResultText);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // ==========================================
+        // 9. クリップボードコピー＆通知
+        // ==========================================
+        function copyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(`「${text.length > 36 ? text.slice(0, 36) + '…' : text}」をコピーしました`);
+            } catch (e) {
+                showToast('コピーに失敗しました');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function copyFullBuild() {
+            let total = 0;
+            const lines = [
+                `【PC構成プランナー ver.beta 構成メモ（概算・参考）】`,
+                `区分：${state.tierLabel}`,
+                `※ 金額・性能目安は概算であり、正確性を保証するものではありません。`,
+                `----------------------------------------`
+            ];
+            Object.keys(PART_LABELS).forEach(cat => {
+                const p = PARTS_DB[cat].find(x => x.id === state.build[cat]);
+                total += p.price;
+                lines.push(`・${PART_LABELS[cat]}：${p.name}（基準単価目安 ¥${p.price.toLocaleString()}）`);
+            });
+            lines.push(`----------------------------------------`);
+            lines.push(`自作構成パーツ合算目安：¥${total.toLocaleString()}`);
+            lines.push(`既製品・BTO完成品推定：${document.getElementById('price-bto').textContent}`);
+            lines.push(`中古パーツ・中古PC相場目安：${document.getElementById('price-used').textContent}`);
+
+            copyText(lines.join('\n'));
+            showToast('構成メモ全体をコピーしました');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.remove('show');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
